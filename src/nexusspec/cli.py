@@ -24,6 +24,9 @@ ARCH_DIR = "docs/architecture"
 FEATURES_DIR = "features"
 SPECS_DIR = "features/specs"
 ARCHIVE_DIR = "features/done"
+RULES_FILE = "docs/architecture/rules.md"
+DESIGN_GUIDES_DIR = "docs/guidelines/design"
+DESIGN_GUIDES = ["ui-design-system.md", "web-interface-guidelines.md"]
 
 BANNER = """
  _   _                      _____                 
@@ -119,6 +122,43 @@ def _get_template(filename: str) -> str:
     return files("nexusspec.templates").joinpath(filename).read_text(encoding="utf-8")
 
 
+def _get_resource(*parts: str) -> str:
+    resource = files("nexusspec.resources")
+    for part in parts:
+        resource = resource.joinpath(part)
+    return resource.read_text(encoding="utf-8")
+
+
+def _install_guidelines(target_dir: Path, overwrite_guides: bool = False) -> list[Path]:
+    """Copia o rules.md e os guias de design para o projeto.
+
+    O ``rules.md`` pertence ao projeto e nunca é sobrescrito. Os guias de design são do
+    NexusSpec: com ``overwrite_guides`` são atualizados para a versão instalada.
+    Retorna os arquivos gravados.
+    """
+    written: list[Path] = []
+
+    rules_path = target_dir / RULES_FILE
+    if not rules_path.exists():
+        rules_path.parent.mkdir(parents=True, exist_ok=True)
+        rules_path.write_text(_get_resource("rules.md"), encoding="utf-8")
+        written.append(rules_path)
+
+    guides_dir = target_dir / DESIGN_GUIDES_DIR
+    guides_dir.mkdir(parents=True, exist_ok=True)
+    for guide in DESIGN_GUIDES:
+        guide_path = guides_dir / guide
+        content = _get_resource("design", guide)
+        if guide_path.exists() and (
+            not overwrite_guides or guide_path.read_text(encoding="utf-8") == content
+        ):
+            continue
+        guide_path.write_text(content, encoding="utf-8")
+        written.append(guide_path)
+
+    return written
+
+
 def _is_nexusspec_project(target_dir: Path) -> bool:
     return (
         (target_dir / PRD_DIR).exists()
@@ -169,6 +209,8 @@ def _create_docs_structure(target_dir: Path):
         "> O status vem das pastas: features/specs/<feature>/ (em andamento) e\n"
         "> features/done/<feature>/ (concluída).\n",
     )
+
+    _install_guidelines(target_dir)
 
 
 def _slugify(name: str) -> str:
@@ -226,7 +268,8 @@ Para atualizar a própria CLI: `uv tool upgrade nexusspec` ou
 ├── frontend/                  ← interface (criado pela skill apply, se houver)
 ├── docs/
 │   ├── prd/                   ← PRD, personas, métricas
-│   └── architecture/          ← decisões técnicas, épicos
+│   ├── architecture/          ← decisões técnicas, épicos, regras (rules.md)
+│   └── guidelines/design/     ← guias de interface usados por apply e verify
 ├── features/
 │   ├── specs/                 ← specs das features em desenvolvimento
 │   └── done/                  ← features concluídas e arquivadas
@@ -988,6 +1031,13 @@ def update(tool: str | None):
 
     click.echo(click.style(BANNER, fg="cyan"))
     click.echo(click.style("  Atualizando skills...\n", fg="white"))
+
+    written = _install_guidelines(target_dir, overwrite_guides=True)
+    if written:
+        click.echo(click.style(
+            f"  ✔  Regras e guias de design atualizados: {len(written)} arquivo(s)",
+            fg="green",
+        ))
 
     tool_keys = [tool.lower()] if tool else _detect_installed_tools(target_dir)
     if not tool_keys:
