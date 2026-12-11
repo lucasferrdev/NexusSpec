@@ -6,6 +6,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [Não lançado]
 
 ### Adicionado
+- `docs/architecture/rules.md` em todo projeto (`init`, `add` e `update`): regras de
+  implementação (fluxo completo sem placeholders, entrypoint e build do frontend, CORS e
+  credenciais, estilização obrigatória, segurança, testes do fluxo integrado) e a
+  Definição de pronto (testes, type-check, build, HTTP 200). O arquivo é do projeto e
+  nunca é sobrescrito.
+- Guias de design em `docs/guidelines/design/`: `ui-design-system.md` (identidade visual,
+  tokens, componentes e estados, baseado na tasteskill e adaptado para aplicações) e
+  `web-interface-guidelines.md` (checklist de revisão de UI da Vercel). O `update` os
+  atualiza para a versão instalada. Atribuição em `NOTICE.md`.
+- specify define a "Identidade visual" do projeto no `architecture.md` e descreve telas,
+  estados e integração frontend ↔ backend no `design.md`.
+- task inclui tasks de entrypoint, tokens, estilização, integração com a API, CORS, teste
+  do fluxo integrado e, por último, a verificação da Definição de pronto.
+- apply lê o `rules.md`, estiliza cada tela ao criá-la e só reporta "pronto" depois da
+  Definição de pronto e da revisão de UI, listando arquivos e resultados.
+- verify confere o `rules.md`, roda a Definição de pronto e a revisão de UI, e reprova
+  features com build, entrypoint, CORS ou estilização falhando.
 - Ciclo de evolução do produto depois da primeira versão: tutorial ganha a seção
   "Depois da primeira versão" com o caminho para cada tipo de mudança.
 - specify trata features já arquivadas em `features/done/` criando uma feature derivada

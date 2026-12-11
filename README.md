@@ -55,9 +55,14 @@ meu-projeto/
 │   │   ├── prd.md
 │   │   ├── personas.md
 │   │   └── metrics.md
-│   └── architecture/
-│       ├── architecture.md
-│       └── epics.md
+│   ├── architecture/
+│   │   ├── architecture.md
+│   │   ├── epics.md
+│   │   └── rules.md              ← regras de implementação (editável pelo time)
+│   └── guidelines/
+│       └── design/
+│           ├── ui-design-system.md          ← como construir a interface
+│           └── web-interface-guidelines.md  ← checklist de revisão de UI
 ├── features/
 │   ├── specs/
 │   │   └── .gitkeep
@@ -133,6 +138,8 @@ nspec update --tool claude   # regenera só uma ferramenta
 ```
 
 Sem `--tool`, o comando detecta quais ferramentas já têm skills no projeto (pelos diretórios `.github/skills`, `.claude/commands`, `.agents/skills`, `.cursor/rules` e `.agent/skills`) e regenera todas, **sobrescrevendo** os arquivos. Não abre o editor.
+
+O `update` também atualiza os guias de `docs/guidelines/design/` para a versão instalada e cria o `docs/architecture/rules.md` em projetos que ainda não o têm. Um `rules.md` existente **nunca** é sobrescrito.
 
 > `nspec update` atualiza as skills do projeto, não a CLI. Para atualizar a CLI, veja [Atualizar a CLI](#atualizar-a-cli).
 
@@ -267,6 +274,18 @@ Depois de rodar `nspec init`, use as skills instaladas na sua ferramenta de IA n
 
 Detalhes e exemplos no [tutorial](docs/tutorial.md).
 
+### Regras de implementação e design
+
+Todo projeto recebe três arquivos que as skills seguem:
+
+| Arquivo | Para que serve | Quem usa |
+|---|---|---|
+| `docs/architecture/rules.md` | Regras que evitam erros recorrentes: fluxo completo sem placeholders, entrypoint e build do frontend, CORS e credenciais, estilização obrigatória, segurança, testes do fluxo integrado e a **Definição de pronto** (testes, type-check, build, HTTP 200). É do projeto: acrescente regras na seção "Regras do projeto". | task, apply, verify |
+| `docs/guidelines/design/ui-design-system.md` | Como construir a interface: identidade visual (paletas e fontes), tokens, componentes, estados, responsividade e acessibilidade. Baseado na [tasteskill](https://github.com/Leonxlnx/taste-skill), adaptado para aplicações. | specify, apply, verify |
+| `docs/guidelines/design/web-interface-guidelines.md` | Checklist de revisão de UI da [Vercel](https://github.com/vercel-labs/web-interface-guidelines). | apply, verify |
+
+O **specify** registra a "Identidade visual" no `architecture.md` uma vez por projeto; o **task** inclui tasks de estilização, integração e da Definição de pronto; o **apply** só reporta "pronto" depois de rodar a Definição de pronto e a revisão de UI; o **verify** reprova a feature se build, entrypoint, CORS ou estilização falharem.
+
 ---
 
 ## Pré-requisitos
@@ -301,6 +320,9 @@ NexusSpec/
 │       │       ├── providers/        ← um provider por ferramenta
 │       │       │   └── shared/       ← prompt_loader e frontmatter
 │       │       └── services/         ← SkillsGeneratorService
+│       ├── resources/                ← copiados para os projetos
+│       │   ├── rules.md              ← vira docs/architecture/rules.md
+│       │   └── design/               ← vira docs/guidelines/design/
 │       └── templates/                ← templates de skills empacotados
 │           ├── prd.md
 │           ├── specify.md
@@ -309,6 +331,7 @@ NexusSpec/
 │           └── verify.md
 ├── tests/                            ← suíte pytest
 ├── CHANGELOG.md
+├── NOTICE.md                         ← atribuição dos guias de design de terceiros
 ├── docs/
 │   └── tutorial.md
 ├── pyproject.toml

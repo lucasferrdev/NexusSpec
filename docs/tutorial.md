@@ -58,11 +58,13 @@ Com a feature definida, a skill lê o PRD, a arquitetura e o código, e faz 3 pe
 quais regras e casos de borda tratar e se há restrições técnicas. A stack só é
 perguntada se o projeto ainda não tiver código nem `architecture.md`.
 
-Em seguida, ela propõe o design (abordagem, arquivos, testes, riscos) para
-você aprovar e grava:
+Em seguida, ela propõe o design (abordagem, arquivos, telas e estados, testes, riscos)
+para você aprovar. Na primeira feature com interface, a proposta inclui a **identidade
+visual** do projeto (paleta, fontes, raio e arquivo de tokens), escolhida pelo guia
+`docs/guidelines/design/ui-design-system.md`. Depois grava:
 
-- `docs/architecture/architecture.md` — stack, padrões e estrutura de pastas
-  (`backend/` para servidor/API e `frontend/` para interface)
+- `docs/architecture/architecture.md` — stack, padrões, estrutura de pastas
+  (`backend/` para servidor/API e `frontend/` para interface) e identidade visual
 - `features/specs/autenticacao-usuario/spec.md` — comportamento esperado (Given/When/Then)
 - `features/specs/autenticacao-usuario/design.md` — design técnico
 
@@ -103,9 +105,17 @@ nspec task status
 
 ## 4. Apply — implementar
 
-Execute a skill **apply**. Ela mostra um plano (features pendentes, ordem,
-estratégia de commits) e pede uma única confirmação. Depois implementa as tasks,
-roda os testes e move cada item para `## Concluído` no `task.md`.
+Execute a skill **apply**. Ela lê o `docs/architecture/rules.md`, mostra um plano
+(features pendentes, ordem, estratégia de commits) e pede uma única confirmação. Depois
+implementa as tasks, roda os testes e move cada item para `## Concluído` no `task.md`.
+As telas são estilizadas com os tokens da identidade visual no momento em que são criadas.
+
+Ao final, a skill executa a **Definição de pronto** do `rules.md` (testes, type-check,
+build, HTTP 200 no frontend e no entrypoint, requisição sem erro de CORS e revisão de UI
+com o `web-interface-guidelines.md`) e lista os arquivos alterados e os resultados.
+
+> Algo deu errado em uma execução e você quer evitar que se repita? Acrescente a regra
+> na seção "Regras do projeto" do `rules.md`; apply e verify passam a segui-la.
 
 Se você implementar algo manualmente, marque a task pela CLI:
 
@@ -117,7 +127,8 @@ nspec task done autenticacao-usuario "login"    # por um trecho do texto
 ## 5. Verify — validar e arquivar
 
 Execute a skill **verify** (opcionalmente indicando a feature). Ela confere a
-implementação contra cada critério do `spec.md`, roda os testes, salva o relatório
+implementação contra cada critério do `spec.md` e as regras do `rules.md`, roda os
+testes e a Definição de pronto, revisa a interface, salva o relatório
 em `verify.md` e **move as features aprovadas para `features/done/`**, junto com o
 relatório. Features parciais ou reprovadas continuam em `features/specs/` com o
 `verify.md` explicando o que falta.
