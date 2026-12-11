@@ -16,6 +16,7 @@ Leia antes de começar:
 - `docs/prd/prd.md`
 - `docs/architecture/architecture.md`
 - `docs/architecture/epics.md` — backlog de features
+- `docs/architecture/rules.md` — regras de implementação que o design deve respeitar
 - O código do repositório (estrutura de pastas, arquivos de dependências como
   `package.json`, `pyproject.toml`, `go.mod`, `pom.xml`, e os padrões existentes)
 
@@ -80,6 +81,16 @@ Defina a estrutura de pastas do código (regra do NexusSpec):
   e não mova arquivos; registre essa estrutura no `architecture.md`.
 - Se o usuário pedir outra organização na Pergunta 3, siga a decisão dele.
 
+### Identidade visual (projetos com `frontend/`)
+
+Se o projeto tem interface e o `architecture.md` ainda não tem a seção "Identidade visual",
+leia `docs/guidelines/design/ui-design-system.md` (seções 1 e 2) e proponha a identidade no
+checkpoint do Passo 5: paleta, par de fontes, raio, densidade e o arquivo de tokens, com uma
+frase sobre por que combinam com o produto e o público do PRD. Se o usuário tiver cores ou
+fontes da marca, use-as no lugar da paleta sugerida.
+
+Se a seção já existe, use-a e não a altere, a menos que o usuário peça.
+
 ## Passo 4 — Perguntas
 
 Faça as perguntas abaixo **uma de cada vez**, aguardando a resposta antes de continuar.
@@ -106,7 +117,10 @@ Antes de gravar qualquer arquivo, apresente uma proposta curta com:
 - Arquivos que serão criados ou modificados, com o caminho completo a partir da raiz
   (ex: `backend/src/routes/login.ts`, `frontend/src/pages/Login.tsx`)
 - Modelo de dados e contrato de interface, se aplicável
-- Estratégia de testes, seguindo o padrão já usado no projeto
+- Telas e estados de interface, se a feature tem frontend (ver item 5 do `design.md`)
+- Identidade visual proposta, se ainda não definida (ver Passo 3)
+- Estratégia de testes, seguindo o padrão já usado no projeto, incluindo o teste do fluxo
+  integrado pela interface
 - Principais riscos
 
 Pergunte se o usuário aprova. Ajuste o que ele corrigir e só então gere os arquivos.
@@ -123,11 +137,17 @@ Com base nas respostas e no design aprovado, gere e salve:
 1. Resumo técnico e trade-offs
 2. Componentes criados ou modificados, com o caminho completo (`backend/...` ou `frontend/...`)
 3. Modelo de dados (se aplicável)
-4. Contrato de interface (se aplicável): endpoint, request, response
-5. Ordem de implementação (passos numerados)
-6. Testes: o que, como e onde testar
-7. Riscos e mitigações
-8. Diagrama em Mermaid (fluxo ou estados, conforme a feature)
+4. Contrato de interface (se aplicável): endpoint, request, response e mensagens de erro
+5. Telas e estados (se a feature tem frontend): para cada tela, o caminho do componente,
+   como o usuário chega nela, os elementos principais, os estados (carregando, vazio, erro,
+   sucesso), as confirmações e o arquivo de estilo. Siga o `ui-design-system.md`.
+6. Integração frontend ↔ backend (se houver os dois): módulo de serviço HTTP, URL base,
+   CORS e credenciais, conforme a seção 3 do `rules.md`
+7. Ordem de implementação (passos numerados), terminando com a integração das telas ao fluxo
+   real e a verificação da "Definição de pronto" do `rules.md`
+8. Testes: o que, como e onde testar, incluindo o teste do fluxo integrado pela interface
+9. Riscos e mitigações
+10. Diagrama em Mermaid (fluxo ou estados, conforme a feature)
 
 Se `docs/architecture/architecture.md` ainda não descreve a stack, ou se esta feature
 introduz algo novo (banco, integração, padrão), crie ou atualize o arquivo no formato abaixo.
@@ -179,7 +199,21 @@ Não repita a stack no `design.md` — referencie o `architecture.md`.
 tinha outra estrutura, descreva a estrutura existente.]
 
 ### Comunicação entre Componentes
-[Explicar como frontend e backend se comunicam, protocolos usados, etc]
+[Explicar como frontend e backend se comunicam, protocolos usados, URL base da API,
+CORS (origens permitidas, credenciais) e sessão]
+
+## Identidade visual
+
+[Somente para projetos com frontend. Siga `docs/guidelines/design/ui-design-system.md`.]
+
+- **Paleta:** [id da paleta ou "cores da marca"] — [por que combina com o produto]
+  - Fundo `#...` · Superfície `#...` · Texto `#...` · Texto secundário `#...`
+  - Destaque `#...` (texto sobre ele `#...`) · Sucesso `#...` · Erro `#...` · Aviso `#...`
+- **Tipografia:** [títulos] / [texto]
+- **Raio:** [sharp | soft | round]
+- **Densidade:** [confortável | compacta]
+- **Tokens:** `frontend/src/styles/tokens.css`
+- **Estilização:** [CSS puro | CSS Modules | Tailwind | outra]
 
 ## Integrações Externas
 
