@@ -26,6 +26,7 @@ Caso contrário, liste as pastas em `features/specs/` que têm `design.md` preen
 Depois, leia:
 - `docs/prd/prd.md`
 - `docs/architecture/architecture.md` — para entender o contexto técnico e padrões do projeto
+- `docs/architecture/rules.md` — regras de implementação e a "Definição de pronto"
 - `features/specs/[nome-da-feature]/spec.md`
 - `features/specs/[nome-da-feature]/design.md`
 - `features/specs/[nome-da-feature]/task.md`, se existir
@@ -68,6 +69,20 @@ Valem para os dois modos:
 - **Testes:** siga a estratégia da seção "Testes" do `design.md`. Inclua as tasks de
   teste junto da task que implementa o comportamento testado.
 - **Rastreabilidade:** todo critério de aceite do `spec.md` deve ser coberto por ao menos uma task.
+- **Fluxo completo:** não basta criar componentes; inclua as tasks que ligam telas, serviços
+  HTTP, estado e rotas, para que cada cenário do `spec.md` funcione pela interface.
+- **Tasks obrigatórias quando a feature tem frontend** (inclua as que ainda não existirem no
+  projeto ou no checklist):
+  - Entrypoint do frontend (`index.html`, `main.tsx`, `#root`, `App`, config do build),
+    só se o projeto ainda não tiver
+  - Tokens e estilos base da "Identidade visual" do `architecture.md`, só se ainda não existirem
+  - Estilização de cada tela com todos os estados (carregando, vazio, erro, sucesso, foco,
+    desabilitado) e responsividade, seguindo o `ui-design-system.md`
+  - Integração das telas com a API pelo módulo de serviço HTTP
+  - CORS e credenciais no backend e no frontend, quando rodam separados
+  - Teste do fluxo integrado pela interface
+- **Última task da feature:** "Verificar a Definição de pronto do `rules.md`" (testes,
+  type-check, build, HTTP 200 e revisão de UI).
 - Escreva cada task como uma ação objetiva, começando com verbo e indicando onde o código
   fica, conforme a estrutura do `architecture.md`
   (ex: "Criar endpoint POST /login em `backend/src/routes/auth.ts`").
